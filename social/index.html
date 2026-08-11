@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Internal tool. Never indexed: this is a workbench, not a page anyone should land
+     on from search, and a recovery brand does not want a bare card generator ranking
+     alongside its writing. -->
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Card Studio | The Last Addiction</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ui-bg:#0e0d0c; --ui-panel:#161413; --ui-line:#2b2724; --ui-ink:#EDE6DA;
+  --ui-dim:#8d857a; --ui-accent:#E8350A; --ui-accent-soft:#F5A623;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ui-bg);color:var(--ui-ink);
+     font-family:'Barlow Condensed',system-ui,Arial,sans-serif;font-size:16px}
+a{color:var(--ui-accent-soft)}
+.top{max-width:1180px;margin:0 auto;padding:26px 20px 6px}
+h1{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.02em;margin:0}
+.sub{color:var(--ui-dim);font-size:15px;line-height:1.5;margin:8px 0 0;max-width:78ch}
+.sub b{color:#d8cdb8}
+.note{background:#17110f;border:1px solid #3a1d13;border-left:4px solid var(--ui-accent);
+      border-radius:10px;padding:13px 16px;margin:16px 0 0;font-size:14.5px;line-height:1.55;color:#e2d3c4;max-width:92ch}
+.note h3{margin:0 0 6px;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.04em;color:#ffb08e}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 20px 70px;display:flex;flex-direction:column;gap:34px}
+.blabel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.blabel .t{font-weight:600;font-size:15.5px;color:#cfc4b2;letter-spacing:.01em}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}
+.dl{background:var(--ui-accent);color:#fff;border:0;font-weight:700;font-size:14.5px;padding:10px 18px;border-radius:9px}
+.dl:hover{background:#ff4a1c}
+/* MP4 sits beside the PNG, deliberately quieter: the still is the everyday export,
+   the video is the one you reach for to post a Reel. */
+.mp4{background:transparent;color:var(--ui-accent-soft);border:1.5px solid #6a4a1e;font-weight:700;font-size:14.5px;padding:8.5px 15px;border-radius:9px}
+.mp4:hover{background:rgba(245,166,35,.12)}
+.dl:disabled,.mp4:disabled{opacity:.5;cursor:default}
+.stage{background:#121110;border:1px solid var(--ui-line);border-radius:12px;padding:16px;display:flex;justify-content:center;overflow:auto}
+/* The card is absolutely positioned inside a fixed-size box and scaled from its
+   top-left, so its true 1080px size can never push the page layout around. The
+   export clones it off-screen at 1:1, so this preview scaling never touches the
+   exported PNG. */
+.scaledbox{position:relative;overflow:hidden;max-width:100%;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 11px}
+.chip{background:#1c1917;color:#bdb3a3;border:1px solid #38312b;font-weight:600;font-size:13.5px;padding:7px 15px;border-radius:999px}
+.chip:hover{border-color:var(--ui-accent-soft);color:#f3c877}
+.chip.on{background:var(--ui-accent-soft);color:#2a1a00;border-color:var(--ui-accent-soft)}
+.qpick{max-height:270px;overflow:auto;border:1px solid var(--ui-line);border-radius:10px;background:#121110;margin-bottom:12px}
+.qrow{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #201d1a;
+      color:#c9bfae;font-size:14.5px;line-height:1.45;padding:10px 14px}
+.qrow:hover{background:#1b1816;color:#fff}
+.qrow.on{background:#2a1408;color:#fff;box-shadow:inset 3px 0 0 var(--ui-accent)}
+.qrow .meta{display:block;font-size:12px;color:#7d7468;margin-top:3px;font-family:'DM Mono',monospace}
+.cap{margin-top:14px;background:#121110;border:1px solid var(--ui-line);border-radius:12px;padding:14px 16px}
+.caphead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:9px}
+.capttl{font-weight:700;font-size:14px;color:var(--ui-accent-soft);letter-spacing:.02em}
+.capcount{font-size:12px;color:#7d7468;margin-left:auto;font-family:'DM Mono',monospace}
+.copy{background:#241c17;color:#f3c877;border:1px solid #4a3a28;font-weight:700;font-size:13px;padding:7px 15px;border-radius:8px}
+.copy:hover{background:#2f2520}
+.capbox{width:100%;min-height:170px;background:#0b0a09;color:#ddd2bf;border:1px solid var(--ui-line);border-radius:8px;
+        padding:12px 14px;font-family:inherit;font-size:14px;line-height:1.55;resize:vertical;white-space:pre-wrap}
+.capbox:focus{outline:none;border-color:var(--ui-accent-soft)}
+.loading{padding:40px;color:var(--ui-dim)}
+/* Mobile save sheet. iOS will not honour a download from a data URL: Safari tries to
+   navigate to the giant URI instead of saving it. The reliable cross-platform mobile
+   pattern is handing the real file to the OS share sheet, with a full-screen <img>
+   behind it so press-and-hold still works if the sheet is unavailable. */
+#savesheet{position:fixed;inset:0;background:#0b0a09;z-index:10000;display:flex;flex-direction:column}
+#savesheet[hidden]{display:none}
+.ss-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#161413;border-bottom:1px solid var(--ui-line)}
+.ss-hint{font-size:13.5px;color:#e0d2b8;line-height:1.4}
+.ss-close{background:#241c17;color:#f3c877;border:1px solid #4a3a28;font-weight:700;font-size:13px;padding:9px 16px;border-radius:8px;flex:none}
+.ss-actions{display:flex;justify-content:center;padding:12px 16px 2px}
+.ss-save{background:var(--ui-accent);color:#fff;border:0;font-weight:700;font-size:16px;padding:13px 28px;border-radius:10px}
+.ss-imgwrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px}
+.ss-imgwrap img{max-width:100%;max-height:100%;border-radius:8px}
+@media(max-width:560px){.top{padding:18px 14px 4px}h1{font-size:26px}.wrap{padding:8px 14px 50px;gap:26px}.stage{padding:10px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Card Studio</h1>
+  <p class="sub">Every card here is built from something already published on this site. Nothing is computed, estimated or written fresh. Tap <b>Download PNG</b> for the still, <b>MP4</b> for the clip. On a phone both go out through the share sheet.</p>
+
+  <div class="note">
+    <h3>What this will not build, and why</h3>
+    There are no cards carrying a weight, a goal weight, a waist size, a calorie count or a fasting protocol. Those numbers are all on this site and they stay there, where the disclaimer sits under them. On a card they arrive alone, in a stranger's feed. Meta removes instructions for restrictive dieting outright when they travel with eating-disorder terminology, which is an account risk rather than a reach risk, and the Beat and NEDA media guidelines both ask for no specific figures. The weight log and the day-page stats are still extracted into <code>social/data/site.json</code>, deliberately unused, so this reads as a decision and not an oversight. The rules are enforced in <code>social/build-index.mjs</code>, not here.
+  </div>
+
+  <p class="sub" style="margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <b>Palette</b><span class="chips" id="pal" style="margin:0"></span>
+    <span style="font-size:14px">Paper is the default. Dark text on a light ground holds legibility better as type gets smaller, and the advantage grows at thumbnail size. Ink matches the site exactly. Run both and see which one gets read.</span>
+  </p>
+  <p class="sub" style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <b>Clip length</b><span class="chips" id="secs" style="margin:0"></span>
+    <span style="font-size:14px">7 seconds lets a sentence land before the loop takes it. 3 is the floor Reels and TikTok accept.</span>
+  </p>
+  <p class="sub" style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <b>Sound</b><span class="chips" id="snd" style="margin:0"></span>
+    <span style="font-size:14px">A low bed and one soft bell, generated on the fly, so there is no track to license and nothing to attribute. Turn it <b>off</b> for Instagram and TikTok, where a clip carrying its own audio cannot be attached to a trending sound.</span>
+  </p>
+</div>
+
+<div class="wrap" id="wrap"><div class="loading">Loading the archive…</div></div>
+
+<script type="module" src="./studio.js"></script>
+</body>
+</html>
